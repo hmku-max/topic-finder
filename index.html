@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>園藝專題 · 互動找題目</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f0e4; --paper-2:#fbf7ee;
+    --ink:#33302a; --ink-soft:#5f5a50; --line:#d9cfbb;
+    --accent:#9a6f3f; --c-tech:#5b6b78; --c-env:#6f7b54; --c-food:#a4583f; --c-biz:#b88a4a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 12% -5%, #fdfaf2 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #efe6d3 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink); font-family:"Noto Serif TC",serif; line-height:1.7;
+    min-height:100vh; padding:40px 20px 60px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;}
+  /* header */
+  .head{text-align:center;margin-bottom:26px;}
+  .eyebrow{font-family:"Cormorant Garamond",serif;font-size:16px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);font-weight:600;}
+  h1{font-weight:600;font-size:30px;letter-spacing:.02em;margin-top:4px;}
+  .head p{color:var(--ink-soft);font-size:14.5px;font-weight:300;margin-top:6px;}
+  /* progress */
+  .prog{display:flex;justify-content:center;gap:8px;margin:22px 0 28px;flex-wrap:wrap;}
+  .pstep{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft);font-weight:300;}
+  .pdot{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:14px;color:var(--ink-soft);background:var(--paper-2);transition:.3s;}
+  .pstep.active .pdot{border-color:var(--accent);background:var(--accent);color:#fff;}
+  .pstep.done .pdot{border-color:var(--accent);color:var(--accent);}
+  .pstep.active span{color:var(--ink);font-weight:500;}
+  .pbar{width:18px;height:1.5px;background:var(--line);}
+  @media(max-width:640px){.pstep span{display:none;}.pbar{width:10px;}}
+  /* card panel */
+  .panel{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+    box-shadow:0 22px 50px -28px rgba(80,60,30,.3);
+    padding:34px 36px; animation:fade .45s ease;
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  .q{font-size:21px;font-weight:600;margin-bottom:4px;}
+  .qsub{color:var(--ink-soft);font-size:14px;font-weight:300;margin-bottom:22px;}
+  /* choice cards */
+  .choices{display:grid;gap:14px;}
+  .choices.two{grid-template-columns:1fr 1fr;}
+  .choices.three{grid-template-columns:1fr 1fr 1fr;}
+  @media(max-width:640px){.choices.two,.choices.three{grid-template-columns:1fr;}}
+  .choice{
+    text-align:left;background:#fff;border:1px solid var(--line);border-left:4px solid var(--cc,var(--accent));
+    border-radius:7px;padding:16px 18px;cursor:pointer;font-family:inherit;color:inherit;
+    transition:.2s;position:relative;
+  }
+  .choice:hover{transform:translateY(-3px);box-shadow:0 12px 24px -14px rgba(80,60,30,.4);border-color:var(--cc,var(--accent));}
+  .choice .ic{font-size:22px;color:var(--cc,var(--accent));}
+  .choice h3{font-size:16.5px;font-weight:600;margin:6px 0 2px;}
+  .choice p{font-size:13px;color:var(--ink-soft);font-weight:300;line-height:1.55;}
+  .choice .hot{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--cc,var(--accent));border:1px solid var(--cc,var(--accent));border-radius:20px;padding:1px 9px;}
+  /* funnel */
+  .funnel{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 22px;}
+  .fbox{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 16px;text-align:center;font-size:14.5px;transition:.3s;}
+  .fbox.f1{width:92%;color:var(--ink-soft);}
+  .fbox.f2{width:74%;color:var(--ink-soft);}
+  .fbox.f3{width:90%;border:1.5px solid var(--accent);background:#fffdf7;font-weight:600;color:var(--accent);}
+  .farrow{color:var(--accent);font-size:13px;}
+  .ftag{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);text-transform:uppercase;font-family:"Cormorant Garamond",serif;}
+  /* type toggle */
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:640px){.types{grid-template-columns:1fr;}}
+  /* checklist */
+  .check{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:7px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.2s;}
+  .check:hover{border-color:var(--accent);}
+  .check .bx{flex:0 0 auto;width:22px;height:22px;border:1.5px solid var(--accent);border-radius:5px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;margin-top:1px;transition:.2s;}
+  .check.on .bx{background:var(--accent);}
+  .check h4{font-size:15px;font-weight:500;}
+  .check p{font-size:12.5px;color:var(--ink-soft);font-weight:300;}
+  /* result */
+  .ticket{background:#fff;border:1.5px solid var(--accent);border-radius:8px;padding:24px 26px;position:relative;}
+  .ticket::before{content:"你的題目卡";position:absolute;top:-12px;left:22px;background:var(--accent);color:#fff;font-size:12px;letter-spacing:.2em;padding:2px 12px;border-radius:20px;font-family:"Cormorant Garamond",serif;}
+  .path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--ink-soft);margin-bottom:16px;}
+  .path b{color:var(--ink);font-weight:500;}
+  .path .sep{color:var(--accent);}
+  .topic{font-size:19px;font-weight:600;line-height:1.5;color:var(--accent);border-left:4px solid var(--accent);padding-left:14px;margin:4px 0 14px;}
+  .remind{font-size:13px;color:var(--ink-soft);font-weight:300;background:var(--paper);border-radius:6px;padding:12px 14px;}
+  /* nav */
+  .nav{display:flex;justify-content:space-between;margin-top:24px;gap:12px;}
+  button.btn{font-family:inherit;font-size:14px;padding:10px 22px;border-radius:24px;cursor:pointer;transition:.2s;border:1.5px solid var(--accent);}
+  .btn.ghost{background:transparent;color:var(--accent);}
+  .btn.ghost:hover{background:#fff;}
+  .btn.solid{background:var(--accent);color:#fff;}
+  .btn.solid:hover{filter:brightness(1.08);}
+  .btn:disabled{opacity:.35;cursor:not-allowed;}
+  .hide{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="eyebrow">Horticulture · Topic Finder</div>
+    <h1>園藝專題：照邏輯找出你的題目</h1>
+    <p>跟著順序一步步選，最後會得到一個屬於你、做得出來的研究題目方向。</p>
+  </div>
+
+  <div class="prog" id="prog"></div>
+  <div class="panel" id="panel"></div>
+  <div class="nav">
+    <button class="btn ghost" id="back">← 上一步</button>
+    <button class="btn solid" id="next">下一步 →</button>
+  </div>
+</div>
+
+<script>
+/* ---------------- 內容資料 ---------------- */
+const DATA = {
+  interest:{
+    title:"從你『在意的事』出發", sub:"先想想你比較被哪一塊吸引，同一個園藝領域會長出完全不同的題目。",
+    cats:{
+      tech:{name:"科技 / 工程",icon:"⚙",color:"--c-tech",desc:"喜歡感測器、自動化、資料",
+        dirs:[
+          {t:"垂直農場與設施農業 (CEA)",hot:"都市化＋缺地，全年生產成剛需",funnel:["設施農業","垂直農場的光環境","不同 LED 光配方對萵苣產量與品質的影響"],exp:"比較不同紅藍光比例下萵苣的產量、葉色與硝酸鹽含量",lit:"近五年垂直農場 LED 補光策略對葉菜影響之回顧"},
+          {t:"AI ＋ IoT 智慧農業",hot:"感測器＋AI 讓栽培從被動變主動",funnel:["智慧農業","溫室環境感測","用感測器資料分析環境與作物生長的關係"],exp:"用低成本感測器記錄溫室環境並分析與產量的關聯",lit:"AI 於設施園藝環境調控之應用回顧"},
+          {t:"農業機器人與電腦視覺",hot:"缺工驅動自動採收與辨識",funnel:["農業機器人","果實影像辨識","以影像判斷草莓成熟度的方法比較"],exp:"拍攝不同成熟度草莓並測試影像分類準確率",lit:"電腦視覺於園藝作物採收應用之研究進展"}
+        ]},
+      env:{name:"環境 / 永續",icon:"🌱",color:"--c-env",desc:"關心氣候、土壤、資源",
+        dirs:[
+          {t:"氣候韌性作物",hot:"極端氣候讓抗逆境品種成關鍵",funnel:["抗逆境作物","園藝作物耐熱","不同品種對高溫的耐受性比較"],exp:"高溫處理下比較不同品種的存活率與生長",lit:"園藝作物耐熱機制與育種策略回顧"},
+          {t:"再生型農業與土壤健康",hot:"各國政策列為永續重點",funnel:["土壤健康","有機質與土壤","堆肥添加比例對盆栽作物生長的影響"],exp:"不同堆肥比例對植株生長的影響",lit:"再生型農業對土壤健康指標影響之回顧"},
+          {t:"節水栽培",hot:"精準灌溉可省水達 30%",funnel:["節水栽培","灌溉方式","滴灌 vs 噴灌對作物用水效率的比較"],exp:"比較不同灌溉方式的用水量與生長表現",lit:"園藝設施節水灌溉技術回顧"}
+        ]},
+      food:{name:"食物 / 生技",icon:"🧬",color:"--c-food",desc:"好奇風味、營養、品質",
+        dirs:[
+          {t:"機能性成分作物",hot:"食品＋健康趨勢帶動研究",funnel:["機能成分","作物抗氧化物","栽培光照對作物花青素含量的影響"],exp:"不同光照／施肥下測定作物抗氧化成分",lit:"園藝作物機能性成分及其影響因子回顧"},
+          {t:"高價值園藝作物",hot:"高級水果、特殊蔬菜需求成長",funnel:["高價值作物","特殊蔬果","設施栽培對高價草莓品質的影響"],exp:"比較設施 vs 露地草莓的糖度與品質",lit:"高價值園藝作物市場與栽培趨勢回顧"},
+          {t:"採後保鮮品質",hot:"新品種主打品質維持更久",funnel:["採後保鮮","貯藏條件","不同貯藏溫度對藍莓鮮度的影響"],exp:"不同溫度貯藏藍莓並追蹤失重與軟化",lit:"莓果採後保鮮技術研究進展"}
+        ]},
+      biz:{name:"商業 / 政策",icon:"📈",color:"--c-biz",desc:"想了解市場、消費者、政策",
+        dirs:[
+          {t:"農產品區塊鏈溯源",hot:"有機與出口市場需要可信",funnel:["溯源","農產品履歷","消費者對溯源標章的信任與購買意願"],exp:"問卷調查消費者對溯源農產品的付費意願",lit:"區塊鏈於農產品溯源應用之回顧"},
+          {t:"消費者購買行為",hot:"園藝研究越來越重視消費者洞察",funnel:["消費行為","花卉蔬果購買","影響年輕族群購買盆栽植物的因素"],exp:"問卷分析購買觀賞植物的關鍵因素",lit:"園藝產品消費者行為研究回顧"},
+          {t:"都市農業與糧食安全",hot:"都市化讓在地生產成政策焦點",funnel:["都市農業","社區園圃","校園／社區園圃在在地食物供應中的角色"],exp:"個案調查一個社區園圃的運作與產出",lit:"都市農業與糧食安全政策之文獻回顧"}
+        ]}
+    }
+  },
+  crop:{
+    title:"從你『喜歡的作物』出發", sub:"先選一個你有感覺的園藝作物，再看現在大家在它身上研究什麼。",
+    cats:{
+      berry:{name:"莓果（草莓・藍莓）",icon:"🍓",color:"--c-food",desc:"目前園藝最熱門的明星作物",
+        dirs:[
+          {t:"風味導向新品種育種",hot:"市場從高產轉向高風味",funnel:["草莓育種","風味品質","不同品種草莓的糖酸比與消費者喜好"],exp:"測定不同品種糖酸比並做喜好度問卷",lit:"草莓風味品質育種研究進展"},
+          {t:"採後保鮮",hot:"耐貯運是熱題",funnel:["莓果採後","貯藏條件","不同包裝對草莓貨架壽命的影響"],exp:"比較不同包裝下草莓失重與腐爛率",lit:"莓果採後保鮮技術回顧"},
+          {t:"設施／高架栽培",hot:"省工又能控品質",funnel:["草莓設施栽培","栽培方式","高架栽培對草莓產量與採收工時的影響"],exp:"比較高架 vs 地面栽培的產量與工時",lit:"草莓設施與高架栽培技術回顧"},
+          {t:"光週期開花調控",hot:"調控產期的關鍵",funnel:["草莓開花","光週期","補光對四季草莓開花時間的影響"],exp:"不同日長處理下記錄開花時間",lit:"草莓開花光週期調控研究回顧"}
+        ]},
+      leafy:{name:"葉菜・香草",icon:"🥬",color:"--c-env",desc:"垂直農場的主力作物",
+        dirs:[
+          {t:"LED 光配方",hot:"光質直接影響產量與風味",funnel:["葉菜設施","光環境","紅藍光比例對羅勒香氣成分的影響"],exp:"不同光配方下測定羅勒香氣／精油",lit:"LED 光質對葉菜與香草品質影響回顧"},
+          {t:"水耕養液配方",hot:"配方決定品質與安全",funnel:["水耕","養液配方","不同氮濃度對萵苣生長與硝酸鹽的影響"],exp:"調整養液氮濃度比較生長與硝酸鹽",lit:"水耕養液配方對葉菜品質影響回顧"},
+          {t:"設施環境調控",hot:"環控提升全年穩定生產",funnel:["設施環控","溫濕度 CO₂","不同 CO₂ 濃度對微型蔬菜產量的影響"],exp:"比較不同 CO₂ 下微型蔬菜的生長速率",lit:"設施環境調控對葉菜生產之回顧"}
+        ]},
+      orna:{name:"觀賞植物・花卉（含蘭花）",icon:"🌸",color:"--c-biz",desc:"台灣強項，永續＋市場導向",
+        dirs:[
+          {t:"永續節水栽培",hot:"省水是花卉產業重點",funnel:["花卉栽培","節水介質","不同介質對盆花保水與生長的影響"],exp:"比較不同介質的保水力與植株表現",lit:"觀賞植物節水栽培技術回顧"},
+          {t:"景觀效益量化",hot:"綠化的環境價值受重視",funnel:["景觀植物","環境效益","校園綠化對微氣候降溫的效果"],exp:"量測有無植栽區的溫度差異",lit:"都市綠化植物環境效益研究回顧"},
+          {t:"消費者洞察",hot:"了解誰買、為何買",funnel:["花卉消費","購買行為","影響年輕人購買蘭花的因素"],exp:"問卷分析蘭花購買的關鍵因素",lit:"花卉消費者行為研究回顧"},
+          {t:"蘭花外銷品種",hot:"台灣蝴蝶蘭外銷強項",funnel:["蝴蝶蘭","外銷品種","不同蝴蝶蘭品種瓶苗增殖效率比較"],exp:"比較不同品種組培增殖率",lit:"台灣蝴蝶蘭外銷品種與栽培研究回顧"}
+        ]},
+      func:{name:"機能・特用作物",icon:"🌿",color:"--c-tech",desc:"連結食品與健康題材",
+        dirs:[
+          {t:"機能成分分析",hot:"健康趨勢帶動需求",funnel:["機能作物","抗氧化成分","栽培光照對作物花青素含量的影響"],exp:"不同光照下測定花青素含量",lit:"園藝作物機能成分影響因子回顧"},
+          {t:"藥用植物栽培",hot:"有效成分受栽培影響大",funnel:["藥用植物","栽培條件","遮蔭對藥用植物有效成分的影響"],exp:"不同遮蔭率下測定有效成分",lit:"藥用植物栽培與成分研究回顧"},
+          {t:"高價值香料",hot:"精油與香氣是賣點",funnel:["香料作物","品質","採收期對香料作物精油含量的影響"],exp:"不同採收期測定精油含量",lit:"高價值香料作物栽培與品質回顧"}
+        ]}
+    }
+  }
+};
+
+const CHECKS = [
+  {t:"設備與材料",d:"學校有沒有需要的器材、空間或作物可用？"},
+  {t:"資料來源",d:"近一年查得到相關文獻或數據嗎？"},
+  {t:"時間範圍",d:"在學期內做得完嗎？要不要縮小規模？"}
+];
+const STEPS = ["起點","領域","熱門方向","收斂題目","可行性"];
+
+/* 熱門依據（資料來源），依領域對應 */
+const SRC = {
+  tech:"Horticulture Week 2026 / Farmonaut 產業趨勢 (2026)、Urban Vertical Farming Trends (2026)",
+  env:"Frontiers in Plant Science (2024–2026)、Ornamental & Sustainable Horticulture Trends (2026)",
+  food:"The Packer《Berry Boom》(2026)、Frontiers in Plant Science (2025–2026)",
+  biz:"HRI 2026 研究計畫公告、Farmonaut 溯源與市場分析 (2026)",
+  berry:"The Packer《Berry Boom》(2026)、MDPI Agriculture 莓果專刊 (2025–2026)",
+  leafy:"Horticulture Week 2026 / Farmonaut (2026)、垂直農場技術趨勢 (2026)",
+  orna:"HRI 2026 研究計畫 (56 萬美元/18 項)、Ornamental Horticulture Trends (2026)",
+  func:"Frontiers in Plant Science (2025–2026) 機能成分相關回顧",
+  custom:"通用研究架構，適用多數園藝作物（請依你選的作物自行查證最新文獻）"
+};
+
+/* 自填作物時使用的通用研究方向 */
+function genericDirs(crop){
+  const c = crop || "該作物";
+  return [
+    {t:"品質與育種",hot:"幾乎每種作物都關注的核心",funnel:[`${c}育種`,`${c}的品質性狀`,`不同${c}品種的品質性狀比較`],exp:`測定不同${c}品種的品質性狀（如糖度、大小、色澤）並比較`,lit:`${c}品質與育種研究進展回顧`},
+    {t:"栽培環境",hot:"光、溫、水如何影響生長",funnel:[`${c}栽培`,"環境因子",`不同光照或溫度對${c}生長的影響`],exp:`比較不同栽培環境下${c}的生長與產量`,lit:`栽培環境對${c}生長影響之回顧`},
+    {t:"採後保鮮",hot:"延長貨架壽命的關鍵",funnel:[`${c}採後`,"貯藏條件",`不同貯藏條件對${c}保鮮的影響`],exp:`不同貯藏溫度或包裝下追蹤${c}的品質變化`,lit:`${c}採後保鮮技術回顧`},
+    {t:"病蟲害管理",hot:"友善防治日益重要",funnel:[`${c}病蟲害`,"防治策略",`友善防治對${c}主要病蟲害的效果`],exp:`比較不同防治方式對${c}病蟲害的效果`,lit:`${c}主要病蟲害與綜合管理回顧`},
+    {t:"消費與市場",hot:"了解誰買、為何買",funnel:[`${c}市場`,"消費者行為",`影響消費者購買${c}的因素`],exp:`問卷分析消費者購買${c}的關鍵因素`,lit:`${c}消費者行為與市場研究回顧`}
+  ];
+}
+
+/* 取得目前類別物件（含自填作物） */
+function currentCat(){
+  if(S.cat==='custom'){
+    return {name:`${S.customCrop}（自填）`,icon:"✍",color:"--c-food",dirs:genericDirs(S.customCrop)};
+  }
+  return DATA[S.mode].cats[S.cat];
+}
+
+/* ---------------- 狀態 ---------------- */
+let S = {step:1, mode:null, cat:null, customCrop:'', dir:null, type:null, checks:[false,false,false]};
+
+const panel = document.getElementById('panel');
+const progEl = document.getElementById('prog');
+const backBtn = document.getElementById('back');
+const nextBtn = document.getElementById('next');
+
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v);}
+
+/* ---------------- 進度條 ---------------- */
+function renderProg(){
+  progEl.innerHTML = STEPS.map((s,i)=>{
+    const n=i+1; let cls='pstep';
+    if(S.step===n) cls+=' active'; else if(S.step>n) cls+=' done';
+    const bar = i<STEPS.length-1 ? '<span class="pbar"></span>' : '';
+    return `<div class="${cls}"><div class="pdot">${S.step>n?'✓':n}</div><span>${s}</span></div>${bar}`;
+  }).join('');
+}
+
+/* ---------------- 各步驟畫面 ---------------- */
+function render(){
+  renderProg();
+  if(S.step===1) renderMode();
+  else if(S.step===2) renderCat();
+  else if(S.step===3) renderDir();
+  else if(S.step===4) renderConverge();
+  else if(S.step===5) renderCheck();
+  else if(S.step===6) renderResult();
+  updateNav();
+}
+
+function renderMode(){
+  panel.innerHTML = `
+    <div class="q">你想從哪裡開始想？</div>
+    <div class="qsub">兩條路都可以，挑一個對你比較直覺的起點。</div>
+    <div class="choices two">
+      <button class="choice" style="--cc:var(--c-env)" data-m="interest">
+        <div class="ic">🧭</div><h3>從我『在意的事』</h3>
+        <p>科技、環境、食物、商業…先選興趣，再找對應的作物與題目。</p>
+      </button>
+      <button class="choice" style="--cc:var(--c-food)" data-m="crop">
+        <div class="ic">🌱</div><h3>從我『喜歡的作物』</h3>
+        <p>先選一個有感覺的園藝作物，再看大家在它身上研究什麼。</p>
+      </button>
+    </div>`;
+  panel.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.cat=null;S.dir=null;S.step=2;render();});
+}
+
+function renderCat(){
+  const m = DATA[S.mode];
+  const cats = Object.entries(m.cats);
+  const customUI = S.mode==='crop' ? `
+    <div style="margin-top:18px;border-top:1px dashed var(--line);padding-top:16px;">
+      <div class="qsub" style="margin-bottom:10px;">課堂沒列到的作物？自己填一個（會用通用研究架構帶出方向）：</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input id="cropIn" type="text" placeholder="例如：火龍果、香菇、洋桔梗…" value="${S.customCrop}"
+          style="flex:1;min-width:200px;font-family:inherit;font-size:14.5px;padding:10px 14px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);">
+        <button class="btn solid" id="cropGo">用這個作物 →</button>
+      </div>
+    </div>` : '';
+  panel.innerHTML = `
+    <div class="q">${m.title}</div>
+    <div class="qsub">${m.sub}</div>
+    <div class="choices ${cats.length>3?'two':'three'}">
+      ${cats.map(([k,c])=>`
+        <button class="choice" style="--cc:var(${c.color})" data-c="${k}">
+          <div class="ic">${c.icon}</div><h3>${c.name}</h3><p>${c.desc}</p>
+        </button>`).join('')}
+    </div>
+    ${customUI}`;
+  panel.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;S.dir=null;S.step=3;render();});
+  if(S.mode==='crop'){
+    const inp=panel.querySelector('#cropIn');
+    const go=()=>{const v=inp.value.trim();if(!v)return;S.customCrop=v;S.cat='custom';S.dir=null;S.step=3;render();};
+    panel.querySelector('#cropGo').onclick=go;
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  }
+}
+
+function renderDir(){
+  const c = currentCat();
+  panel.innerHTML = `
+    <div class="q">${c.name} · 現在大家在研究什麼？</div>
+    <div class="qsub">這些是 2025–2026 的熱門方向，挑一個你最有興趣的。</div>
+    <div class="choices">
+      ${c.dirs.map((d,i)=>`
+        <button class="choice" style="--cc:var(${c.color})" data-d="${i}">
+          <h3>${d.t}</h3><span class="hot">🔥 ${d.hot}</span>
+        </button>`).join('')}
+    </div>`;
+  panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.dir=+b.dataset.d;S.type=null;S.step=4;render();});
+}
+
+function renderConverge(){
+  const d = currentCat().dirs[S.dir];
+  panel.innerHTML = `
+    <div class="q">收斂：把大方向縮成做得出來的題目</div>
+    <div class="qsub">一路問「具體是哪一塊」，從大詞縮到一個可回答的問題。</div>
+    <div class="ftag" style="text-align:center;">大方向</div>
+    <div class="funnel">
+      <div class="fbox f1">${d.funnel[0]}</div>
+      <div class="farrow">↓ 具體是哪一塊？</div>
+      <div class="fbox f2">${d.funnel[1]}</div>
+      <div class="farrow">↓ 再更具體</div>
+      <div class="fbox f3">${d.funnel[2]}</div>
+    </div>
+    <div class="qsub" style="margin-bottom:12px;">你的條件比較適合哪一種？（之後可再調整）</div>
+    <div class="types">
+      <button class="choice" style="--cc:var(--c-food)" data-t="exp">
+        <div class="ic">🔬</div><h3>實驗型</h3><p>${d.exp}</p>
+      </button>
+      <button class="choice" style="--cc:var(--c-tech)" data-t="lit">
+        <div class="ic">📚</div><h3>文獻回顧型</h3><p>${d.lit}</p>
+      </button>
+    </div>`;
+  panel.querySelectorAll('[data-t]').forEach(b=>{
+    if(S.type===b.dataset.t) b.style.boxShadow='0 0 0 2px var(--accent) inset';
+    b.onclick=()=>{S.type=b.dataset.t;render();};
+  });
+}
+
+function renderCheck(){
+  panel.innerHTML = `
+    <div class="q">最後一關：可行性檢查</div>
+    <div class="qsub">勾掉你已經確認的項目，三項都顧到，題目就站得住腳。</div>
+    ${CHECKS.map((c,i)=>`
+      <div class="check ${S.checks[i]?'on':''}" data-k="${i}">
+        <div class="bx">${S.checks[i]?'✓':''}</div>
+        <div><h4>${c.t}</h4><p>${c.d}</p></div>
+      </div>`).join('')}`;
+  panel.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.k;S.checks[i]=!S.checks[i];render();});
+}
+
+function renderResult(){
+  const c=currentCat(), d=c.dirs[S.dir];
+  const topic = S.type==='lit'?d.lit:d.exp;
+  const typeLabel = S.type==='lit'?'文獻回顧型':'實驗型';
+  const okCount = S.checks.filter(Boolean).length;
+  const src = SRC[S.cat] || SRC.custom;
+  const note = okCount===3
+    ? '三項可行性都確認了，可以開始動手。記得先讀 2–3 篇近期文獻，確認還沒有人做過一模一樣的。'
+    : `還有 ${3-okCount} 項可行性沒確認，建議先想清楚再定案，必要時把題目規模再縮小一點。`;
+  panel.innerHTML = `
+    <div class="ticket">
+      <div class="path">
+        <b>${S.mode==='interest'?'興趣出發':'作物出發'}</b><span class="sep">→</span>
+        <b>${c.name}</b><span class="sep">→</span>
+        <b>${d.t}</b><span class="sep">→</span>
+        <b>${typeLabel}</b>
+      </div>
+      <div class="ftag">你的題目方向</div>
+      <div class="topic">${topic}</div>
+      <div class="remind">💡 ${note}</div>
+      <div class="remind" style="margin-top:10px;">📑 <b>熱門依據／資料來源：</b>${src}</div>
+    </div>`;
+}
+
+/* ---------------- 導覽鈕 ---------------- */
+function updateNav(){
+  backBtn.style.visibility = S.step>1 ? 'visible':'hidden';
+  if(S.step===6){
+    nextBtn.textContent='↺ 重新開始';
+    nextBtn.disabled=false;
+  } else {
+    nextBtn.textContent = S.step===5 ? '看結果 →' : '下一步 →';
+    // gate progression
+    let ok=true;
+    if(S.step===1) ok=!!S.mode;
+    if(S.step===2) ok=!!S.cat;
+    if(S.step===3) ok=S.dir!==null;
+    if(S.step===4) ok=!!S.type;
+    nextBtn.disabled=!ok;
+  }
+}
+backBtn.onclick=()=>{if(S.step>1){S.step--;render();}};
+nextBtn.onclick=()=>{
+  if(S.step===6){S={step:1,mode:null,cat:null,customCrop:'',dir:null,type:null,checks:[false,false,false]};render();return;}
+  S.step++;render();
+};
+
+render();
+</script>
+</body>
+</html>
