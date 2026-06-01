@@ -180,11 +180,11 @@ const DATA = {
 };
 
 const CHECKS = [
-  {t:"設備與材料",d:"學校有沒有需要的器材、空間或作物可用？"},
-  {t:"資料來源",d:"近一年查得到相關文獻或數據嗎？"},
-  {t:"時間範圍",d:"在學期內做得完嗎？要不要縮小規模？"}
+  {t:"五年內 SCI 期刊文獻",d:"近五年是否查得到足夠的 SCI 期刊論文？這是文獻回顧的根本。"},
+  {t:"文獻數量足夠",d:"找得到的論文夠不夠支撐一篇回顧、不會太少？"},
+  {t:"主題聚焦",d:"範圍適中嗎？不會太廣寫不完，也不會太窄沒東西寫。"}
 ];
-const STEPS = ["起點","領域","熱門方向","收斂題目","可行性"];
+const STEPS = ["起點","領域","熱門方向","收斂題目","文獻查證"];
 
 /* 熱門依據（資料來源），依領域對應 */
 const SRC = {
@@ -310,35 +310,23 @@ function renderDir(){
           <h3>${d.t}</h3><span class="hot">🔥 ${d.hot}</span>
         </button>`).join('')}
     </div>`;
-  panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.dir=+b.dataset.d;S.type=null;S.step=4;render();});
+  panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.dir=+b.dataset.d;S.step=4;render();});
 }
 
 function renderConverge(){
   const d = currentCat().dirs[S.dir];
   panel.innerHTML = `
     <div class="q">收斂：把大方向縮成做得出來的題目</div>
-    <div class="qsub">一路問「具體是哪一塊」，從大詞縮到一個可回答的問題。</div>
+    <div class="qsub">一路問「具體是哪一塊」，從大詞縮到一個可回答的文獻回顧題目。</div>
     <div class="ftag" style="text-align:center;">大方向</div>
     <div class="funnel">
       <div class="fbox f1">${d.funnel[0]}</div>
       <div class="farrow">↓ 具體是哪一塊？</div>
       <div class="fbox f2">${d.funnel[1]}</div>
-      <div class="farrow">↓ 再更具體</div>
-      <div class="fbox f3">${d.funnel[2]}</div>
+      <div class="farrow">↓ 收斂成文獻回顧題目</div>
+      <div class="fbox f3">${d.lit}</div>
     </div>
-    <div class="qsub" style="margin-bottom:12px;">你的條件比較適合哪一種？（之後可再調整）</div>
-    <div class="types">
-      <button class="choice" style="--cc:var(--c-food)" data-t="exp">
-        <div class="ic">🔬</div><h3>實驗型</h3><p>${d.exp}</p>
-      </button>
-      <button class="choice" style="--cc:var(--c-tech)" data-t="lit">
-        <div class="ic">📚</div><h3>文獻回顧型</h3><p>${d.lit}</p>
-      </button>
-    </div>`;
-  panel.querySelectorAll('[data-t]').forEach(b=>{
-    if(S.type===b.dataset.t) b.style.boxShadow='0 0 0 2px var(--accent) inset';
-    b.onclick=()=>{S.type=b.dataset.t;render();};
-  });
+    <div class="remind" style="margin-top:18px;">📚 這門課做的是<b>文獻回顧報告</b>：選定方向後，就是去整理近五年這個題目的研究進展，而不是自己設計實驗。</div>`;
 }
 
 function renderCheck(){
@@ -355,20 +343,19 @@ function renderCheck(){
 
 function renderResult(){
   const c=currentCat(), d=c.dirs[S.dir];
-  const topic = S.type==='lit'?d.lit:d.exp;
-  const typeLabel = S.type==='lit'?'文獻回顧型':'實驗型';
+  const topic = d.lit;
   const okCount = S.checks.filter(Boolean).length;
   const src = SRC[S.cat] || SRC.custom;
   const note = okCount===3
-    ? '三項可行性都確認了，可以開始動手。記得先讀 2–3 篇近期文獻，確認還沒有人做過一模一樣的。'
-    : `還有 ${3-okCount} 項可行性沒確認，建議先想清楚再定案，必要時把題目規模再縮小一點。`;
+    ? '三項都確認了，可以開始動手。下一步：用 Web of Science／Google Scholar 蒐集近五年文獻，整理成回顧架構。'
+    : `還有 ${3-okCount} 項沒確認。建議先用關鍵字查近五年 SCI 文獻，確認資料量足夠再定案，必要時把題目再縮小一點。`;
   panel.innerHTML = `
     <div class="ticket">
       <div class="path">
         <b>${S.mode==='interest'?'興趣出發':'作物出發'}</b><span class="sep">→</span>
         <b>${c.name}</b><span class="sep">→</span>
         <b>${d.t}</b><span class="sep">→</span>
-        <b>${typeLabel}</b>
+        <b>文獻回顧</b>
       </div>
       <div class="ftag">你的題目方向</div>
       <div class="topic">${topic}</div>
@@ -390,7 +377,6 @@ function updateNav(){
     if(S.step===1) ok=!!S.mode;
     if(S.step===2) ok=!!S.cat;
     if(S.step===3) ok=S.dir!==null;
-    if(S.step===4) ok=!!S.type;
     nextBtn.disabled=!ok;
   }
 }
